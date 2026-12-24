@@ -1,0 +1,35 @@
+{
+  "name": "두뇌 신경 자극 랩",
+  "short_name": "두뇌랩",
+  "description": "40Hz 바이노럴 · 듀얼 N-Back · 스트룹 30초 — 두뇌 훈련 실험실",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#050915",
+  "theme_color": "#050915",
+  "categories": ["health", "education", "utilities"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

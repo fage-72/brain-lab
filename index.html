@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050915">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="두뇌랩">
+<meta name="application-name" content="두뇌 신경 자극 랩">
+<title>두뇌 신경 자극 랩</title>
+<style>
+/*
+  이 화면이 될 수 있었던 세 가지 (서로 다른 재료와 색):
+  1) 밤의 신경과학 실험실 콘솔 — 칠흑 남색 모니터 유리 위에 시안·바이올렛 형광 파형이 흐르는 오실로스코프.
+  2) 크림색 인지훈련 워크북 — 종이 카드와 색연필 스티커.
+  3) 심해 생물 발광 신경망 — 남보라 바다에 뜬 야광 점들.
+  고른 것: 1) 밤의 실험실 콘솔. '자극'과 '측정'이 이 앱의 전부라서.
+  바탕은 모니터 유리빛 남색 #050915, 그 위에 얇은 주사선 격자와 시안 #4FE3EF · 바이올렛 #B79BFF 형광.
+  모든 것은 계기판처럼 기계적으로 맞물린 패널에 얹고, 제목과 숫자는 계기판 글꼴(Black Han Sans · JetBrains Mono · DSEG7 Classic)로 새긴다.
+*/
+:root{
+  --bg:#050915;
+  --panel-top:rgba(17,28,58,.92);
+  --panel-bot:rgba(10,18,40,.94);
+  --panel-solid:#0C1630;
+  --line:rgba(110,180,255,.16);
+  --line-soft:rgba(120,170,255,.10);
+  --line-strong:rgba(110,200,255,.38);
+  --text:#F2F7FF;
+  --sub:#B9C8E6;
+  --muted:#8FA3C8;
+  --cyan:#4FE3EF;
+  --cyan-strong:#7FF2FA;
+  --violet:#B79BFF;
+  --violet-strong:#D0BCFF;
+  --ink:#04101F;
+  --red:#FF6B6E;
+  --blue:#78ACFF;
+  --green:#4ADE80;
+  --yellow:#FFE066;
+  --radius:22px;
+  --display:"Black Han Sans","Jua",Pretendard,sans-serif;
+  --mono:"JetBrains Mono","Pretendard",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;}
+[hidden]{display:none !important;}
+html{background:var(--bg);color-scheme:dark;-webkit-text-size-adjust:100%;}
+body{
+  margin:0;min-height:100vh;min-height:100dvh;
+  background:
+    radial-gradient(900px 420px at 50% -120px, rgba(79,227,239,.10), transparent 65%),
+    radial-gradient(800px 500px at 105% 20%, rgba(183,155,255,.08), transparent 65%),
+    var(--bg);
+  color:var(--text);
+  font-family:Pretendard,"Noto Sans KR",system-ui,-apple-system,sans-serif;
+  font-size:16px;line-height:1.45;word-break:keep-all;overflow-wrap:break-word;
+  -webkit-tap-highlight-color:transparent;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(110,180,255,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(110,180,255,.045) 1px, transparent 1px);
+  background-size:36px 36px;
+  -webkit-mask-image:radial-gradient(circle at 50% 30%, rgba(0,0,0,.95), transparent 92%);
+  mask-image:radial-gradient(circle at 50% 30%, rgba(0,0,0,.95), transparent 92%);
+}
+button{font-family:inherit;color:inherit;}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;}
+.display{font-family:var(--display);font-weight:400;letter-spacing:-.01em;}
+
+/* ---------- hero: oscilloscope monitor ---------- */
+.hero{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:12px 12px 0;}
+.hero-card{
+  position:relative;border-radius:24px;border:1px solid var(--line);
+  background:linear-gradient(180deg, rgba(15,26,56,.94), rgba(7,13,30,.95));
+  padding:14px 16px 12px;overflow:hidden;
+  box-shadow:0 24px 60px -34px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.hero-card::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(420px 180px at 88% -20%, rgba(183,155,255,.22), transparent 70%),
+    radial-gradient(380px 180px at 0% 0%, rgba(79,227,239,.16), transparent 70%);
+}
+.hero-head{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+h1{
+  font-family:var(--display);font-weight:400;margin:0;color:var(--text);
+  font-size:clamp(27px,8.2vw,36px);line-height:1.15;letter-spacing:-.01em;
+  text-shadow:0 0 26px rgba(79,227,239,.35);
+}
+.hero-sub{margin:6px 0 10px;font-size:13px;font-weight:600;color:var(--sub);letter-spacing:.01em;}
+.install-btn{
+  position:relative;flex:none;display:inline-flex;align-items:center;gap:6px;
+  height:34px;margin:0 0 8px;padding:0 13px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(79,227,239,.48);background:rgba(79,227,239,.12);
+  color:var(--cyan-strong);font-size:12.5px;font-weight:800;letter-spacing:.01em;
+  transition:background .15s,transform .08s;
+}
+.install-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.install-btn:active{transform:scale(.96);}
+.install-btn:hover{background:rgba(79,227,239,.2);}
+.beat-chip{
+  flex:none;display:flex;align-items:baseline;gap:2px;padding:7px 11px;border-radius:14px;
+  background:rgba(79,227,239,.12);border:1px solid rgba(79,227,239,.4);color:var(--cyan-strong);
+  font-family:var(--mono);white-space:nowrap;
+}
+.beat-chip b{font-size:22px;line-height:1;font-weight:700;}
+.beat-chip i{font-style:normal;font-size:11px;font-weight:700;}
+.beat-chip span{margin-left:6px;font-family:Pretendard,sans-serif;font-size:12px;font-weight:800;color:var(--text);}
+.scope-box{
+  position:relative;margin-top:10px;height:88px;border-radius:16px;overflow:hidden;
+  background:linear-gradient(180deg, rgba(4,9,22,.92), rgba(6,14,34,.92));
+  border:1px solid var(--line);
+}
+#scope{display:block;width:100%;height:100%;}
+.scope-tag{position:absolute;top:8px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.02em;}
+.scope-tag b{font-weight:700;}
+.tag-l{left:10px;color:var(--cyan);}
+.tag-r{right:10px;color:var(--violet);}
+.scope-state{
+  position:absolute;left:50%;bottom:7px;transform:translateX(-50%);
+  font-size:11.5px;font-weight:600;color:var(--muted);background:rgba(5,10,24,.62);
+  padding:2px 9px;border-radius:99px;white-space:nowrap;border:1px solid transparent;
+}
+body.audio-on .scope-state{color:var(--cyan-strong);border-color:rgba(79,227,239,.35);}
+
+/* ---------- sticky audio dock ---------- */
+.dock{
+  position:sticky;top:0;z-index:40;margin-top:12px;
+  background:rgba(5,10,24,.92);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  box-shadow:0 14px 34px -18px rgba(0,0,0,.8);
+}
+.dock-inner{max-width:1040px;margin:0 auto;padding:7px 12px 5px;display:flex;flex-direction:column;gap:3px;}
+.dock-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;}
+.play-btn{
+  width:50px;height:50px;border-radius:50%;border:none;cursor:pointer;padding:0;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,#5CE9F5,#B79BFF);color:var(--ink);
+  box-shadow:0 10px 26px -10px rgba(79,227,239,.75), inset 0 1px 0 rgba(255,255,255,.55);
+  transition:transform .08s ease, box-shadow .2s ease;
+  flex:none;
+}
+.play-btn:active{transform:scale(.94);}
+.play-btn svg{width:24px;height:24px;fill:currentColor;display:block;}
+.play-btn .ico-stop{display:none;}
+body.audio-on .play-btn .ico-play{display:none;}
+body.audio-on .play-btn .ico-stop{display:block;}
+body.audio-on .play-btn{animation:beatring 1.6s ease-in-out infinite;}
+@keyframes beatring{
+  0%,100%{box-shadow:0 0 0 0 rgba(79,227,239,.45), 0 10px 26px -10px rgba(79,227,239,.75);}
+  50%{box-shadow:0 0 0 9px rgba(79,227,239,0), 0 10px 26px -10px rgba(79,227,239,.75);}
+}
+.dock-meta{min-width:0;display:flex;flex-direction:column;gap:1px;}
+.dock-meta b{font-size:15px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dock-meta span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+body.audio-on .dock-meta span{color:var(--cyan-strong);}
+.bands{display:flex;gap:4px;}
+.band{
+  min-width:48px;height:44px;padding:0 7px;border-radius:13px;cursor:pointer;
+  border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--sub);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  font-size:12.5px;font-weight:800;line-height:1.05;transition:background .15s,border-color .15s;
+}
+.band b{font-family:var(--mono);font-size:10px;font-weight:600;color:var(--muted);}
+.band.is-on{background:rgba(79,227,239,.16);border-color:var(--cyan);color:var(--cyan-strong);}
+.band.is-on b{color:var(--cyan);}
+.band:active{transform:scale(.96);}
+.ear-note{
+  margin:0;display:flex;align-items:flex-start;gap:7px;
+  font-size:12.5px;line-height:1.4;color:var(--sub);font-weight:500;
+}
+.ear-note svg{flex:none;width:17px;height:17px;margin-top:1px;stroke:var(--cyan);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.vol-row{display:flex;align-items:center;gap:8px;height:44px;}
+.vol-row label{font-size:12px;font-weight:700;color:var(--muted);flex:none;width:30px;}
+.vol-row output{font-family:var(--mono);font-size:12px;color:var(--sub);width:28px;text-align:right;flex:none;}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;flex:1;min-width:0;height:44px;margin:0;background:transparent;cursor:pointer;
+  --pct:60%;
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:6px;border-radius:99px;
+  background:linear-gradient(90deg, var(--cyan) 0%, var(--violet) var(--pct), rgba(255,255,255,.12) var(--pct));
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:24px;height:24px;border-radius:50%;margin-top:-9px;
+  background:#EAFBFF;border:4px solid var(--cyan);box-shadow:0 0 12px rgba(79,227,239,.6);
+}
+input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:rgba(255,255,255,.12);}
+input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--violet));}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#EAFBFF;border:4px solid var(--cyan);}
+
+/* ---------- layout ---------- */
+.wrap{
+  position:relative;z-index:1;max-width:1040px;margin:0 auto;
+  padding:12px 12px calc(44px + env(safe-area-inset-bottom));
+  display:grid;gap:12px;grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"stats" "main" "history";
+}
+.col-main{grid-area:main;display:flex;flex-direction:column;gap:12px;min-width:0;}
+#statsPanel{grid-area:stats;}
+#historyPanel{grid-area:history;}
+@media (min-width:900px){
+  .wrap{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-template-areas:"main stats" "main history";align-items:start;}
+  .scope-box{height:100px;}
+  .dock-inner{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:18px;}
+  .dock-top{flex:1 1 520px;}
+  .ear-note{flex:1 1 380px;padding-top:4px;}
+  .vol-row{flex:0 1 220px;}
+}
+.panel{
+  min-width:0;border-radius:var(--radius);border:1px solid var(--line);
+  background:linear-gradient(180deg, var(--panel-top), var(--panel-bot));
+  padding:16px;
+  box-shadow:0 24px 60px -30px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.05);
+}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
+.panel-title{margin:0;font-size:20px;color:var(--text);}
+.chip{
+  font-size:12.5px;font-weight:700;color:var(--cyan-strong);background:rgba(79,227,239,.12);
+  border:1px solid rgba(79,227,239,.28);padding:5px 10px;border-radius:999px;white-space:nowrap;
+}
+
+/* ---------- dashboard ---------- */
+.stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.stat{
+  background:rgba(255,255,255,.035);border:1px solid var(--line-soft);border-radius:16px;
+  padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:0;
+}
+.stat-label{font-size:12.5px;color:var(--muted);font-weight:600;}
+.stat-val{font-family:var(--mono);font-size:22px;line-height:1.15;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;}
+.stat-val small{font-family:Pretendard,sans-serif;font-size:12px;font-weight:700;color:var(--muted);margin-left:2px;}
+
+/* ---------- tabs ---------- */
+.tabs{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;
+  background:rgba(9,16,36,.92);border:1px solid var(--line);border-radius:20px;
+}
+.tab{
+  min-height:54px;border-radius:15px;border:1px solid transparent;background:transparent;
+  color:var(--sub);font-size:15.5px;font-weight:800;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.tab small{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.02em;}
+.tab.is-on{
+  background:linear-gradient(180deg, rgba(79,227,239,.22), rgba(183,155,255,.16));
+  border-color:rgba(79,227,239,.55);color:var(--text);
+  box-shadow:0 0 24px -8px rgba(79,227,239,.5);
+}
+.tab.is-on small{color:var(--cyan-strong);}
+.tab:active{transform:scale(.985);}
+
+/* ---------- game panels ---------- */
+.game-title{margin:0 0 4px;font-size:26px;color:var(--text);}
+.game-desc{margin:0 0 12px;font-size:14.5px;line-height:1.55;color:var(--sub);}
+.game-desc b{color:var(--cyan-strong);font-weight:800;}
+.nb-setup{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:12px;}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0;}
+.field-label{font-size:12px;color:var(--muted);font-weight:600;}
+.n-pills{display:flex;gap:5px;}
+.n-pill{
+  height:44px;padding:0 11px;border-radius:13px;border:1px solid var(--line);
+  background:rgba(255,255,255,.04);color:var(--sub);cursor:pointer;
+  font-family:var(--mono);font-weight:700;font-size:13.5px;white-space:nowrap;
+  transition:background .15s,border-color .15s;
+}
+.n-pill.is-on{background:rgba(79,227,239,.18);border-color:var(--cyan);color:var(--cyan-strong);box-shadow:0 0 18px -6px rgba(79,227,239,.6);}
+.n-pill:disabled{opacity:.42;cursor:default;}
+.switch{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer;user-select:none;position:relative;}
+.switch input{position:absolute;opacity:0;width:1px;height:1px;}
+.switch-ui{width:48px;height:28px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid var(--line);position:relative;transition:background .2s,border-color .2s;flex:none;}
+.switch-ui::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--sub);transition:left .2s,background .2s;}
+.switch input:checked + .switch-ui{background:rgba(183,155,255,.35);border-color:var(--violet);}
+.switch input:checked + .switch-ui::after{left:23px;background:var(--violet-strong);}
+.switch input:focus-visible + .switch-ui{outline:2px solid var(--cyan);outline-offset:2px;}
+.switch-text{font-size:14px;font-weight:700;color:var(--sub);}
+.stage-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.stage-count{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.bar{flex:1;min-width:0;height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;}
+.bar i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .22s ease;}
+.grid-wrap{position:relative;width:100%;max-width:356px;margin:0 auto;}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;aspect-ratio:1/1;}
+.cell{
+  position:relative;border-radius:20px;
+  background:radial-gradient(circle at 50% 50%, rgba(120,160,255,.10), rgba(120,160,255,.03) 72%);
+  border:1px solid var(--line);transition:transform .12s ease, box-shadow .15s ease, background .15s ease, border-color .15s ease;
+}
+.cell::before{content:"";position:absolute;inset:0;margin:auto;width:14px;height:14px;border-radius:50%;background:rgba(140,175,255,.22);}
+.cell.lit{
+  background:radial-gradient(circle at 50% 46%, #FFFFFF 0%, #9BF6FC 16%, #3EE8F2 36%, rgba(62,232,242,.26) 60%, rgba(183,155,255,.14) 100%);
+  border-color:#8FF5FC;transform:scale(1.045);
+  box-shadow:0 0 34px 6px rgba(62,232,242,.55), 0 0 70px 12px rgba(183,155,255,.30), inset 0 0 22px rgba(255,255,255,.5);
+}
+.cell.lit::before{display:none;}
+.grid-overlay{
+  position:absolute;inset:0;border-radius:20px;background:rgba(5,10,24,.80);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--display);font-size:72px;line-height:1;color:var(--cyan-strong);
+  text-shadow:0 0 30px rgba(79,227,239,.7);letter-spacing:-.02em;
+}
+.grid-overlay.small{font-size:44px;}
+.tone-hint{
+  min-height:36px;display:flex;align-items:center;justify-content:center;gap:2px;
+  margin-top:8px;font-size:15px;font-weight:700;color:var(--violet-strong);
+  font-family:var(--mono);text-align:center;
+}
+.tone-hint .note-icon{font-size:19px;color:var(--violet);font-family:Pretendard,sans-serif;margin-right:4px;}
+.tone-hint.is-off{color:var(--muted);font-family:Pretendard,sans-serif;font-weight:600;font-size:13.5px;}
+.tone-hint.is-off .note-icon{color:var(--muted);}
+.match-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;}
+.match{
+  min-height:78px;border-radius:20px;border:1.5px solid;padding:8px 10px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  transition:transform .07s ease, box-shadow .15s ease, background .12s ease;
+}
+.match .m-main{font-size:21px;font-weight:900;letter-spacing:-.01em;line-height:1.2;}
+.match .m-sub{font-size:11.5px;font-weight:600;opacity:.9;}
+.match.pos{color:var(--cyan-strong);background:rgba(79,227,239,.12);border-color:rgba(79,227,239,.55);}
+.match.aud{color:var(--violet-strong);background:rgba(183,155,255,.12);border-color:rgba(183,155,255,.55);}
+.match:active:not(:disabled){transform:scale(.97);}
+.match.pos.pressed{background:linear-gradient(180deg,#8FF5FC,#3ED9E6);color:var(--ink);border-color:#B5F9FF;box-shadow:0 0 30px -4px rgba(79,227,239,.75);}
+.match.aud.pressed{background:linear-gradient(180deg,#D7C6FF,#A98BFF);color:var(--ink);border-color:#E4D8FF;box-shadow:0 0 30px -4px rgba(183,155,255,.75);}
+.match:disabled{opacity:.4;cursor:default;}
+.actions{display:flex;gap:10px;margin-top:12px;}
+.btn{
+  flex:1;min-height:54px;border-radius:18px;font-size:17px;font-weight:800;cursor:pointer;
+  border:1px solid transparent;transition:transform .08s ease;padding:0 12px;
+}
+.btn.primary{
+  background:linear-gradient(135deg,#5CE9F5,#A896FF);color:var(--ink);font-weight:900;
+  box-shadow:0 14px 30px -14px rgba(79,227,239,.7), inset 0 1px 0 rgba(255,255,255,.5);
+}
+.btn.ghost{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--sub);}
+.btn:active{transform:scale(.98);}
+
+/* ---------- results ---------- */
+.result{margin-top:14px;border-top:1px dashed var(--line);padding-top:14px;}
+.res-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.res-head h3{margin:0;font-size:24px;color:var(--text);}
+.res-badge{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:linear-gradient(135deg,#FFE07A,#FFA24D);color:#2A1600;white-space:nowrap;}
+.res-row{display:grid;grid-template-columns:76px minmax(0,1fr) 50px;align-items:center;gap:10px;margin:8px 0;font-size:14px;color:var(--sub);font-weight:600;}
+.res-row b{text-align:right;font-family:var(--mono);font-size:15px;color:var(--text);}
+.res-detail{margin:2px 0;font-size:12.5px;color:var(--muted);}
+.verdict{margin:12px 0 0;padding:12px 14px;border-radius:16px;background:rgba(79,227,239,.1);border:1px solid rgba(79,227,239,.35);color:var(--cyan-strong);font-size:15px;font-weight:800;line-height:1.45;}
+.verdict.keep{background:rgba(183,155,255,.1);border-color:rgba(183,155,255,.35);color:var(--violet-strong);}
+.verdict.down{background:rgba(255,196,102,.1);border-color:rgba(255,196,102,.4);color:#FFD08A;}
+.verdict.warn{background:rgba(255,196,102,.1);border-color:rgba(255,196,102,.4);color:#FFD08A;}
+
+/* ---------- stroop ---------- */
+.st-hud{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:8px;margin-bottom:8px;}
+.hud{background:rgba(255,255,255,.035);border:1px solid var(--line-soft);border-radius:16px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0;}
+.hud span{font-size:11.5px;color:var(--muted);font-weight:600;}
+.hud b{font-family:var(--mono);font-size:23px;line-height:1.2;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;}
+.hud .timer{font-family:"DSEG7 Classic",var(--mono);font-size:24px;color:var(--cyan-strong);letter-spacing:.02em;}
+.hud .timer.low{color:#FFB86B;}
+.st-bar{margin-bottom:12px;}
+.word-stage{
+  position:relative;min-height:158px;border-radius:20px;border:1px solid var(--line);
+  background:radial-gradient(circle at 50% 40%, rgba(79,227,239,.08), rgba(5,10,24,.5) 72%);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.word{
+  font-family:var(--display);font-weight:400;font-size:clamp(72px,21vw,96px);line-height:1;
+  letter-spacing:.02em;color:var(--muted);user-select:none;
+}
+.word.in-muted{font-family:"Jua",Pretendard,sans-serif;font-size:34px;letter-spacing:0;color:var(--sub);}
+.word.ok{animation:popok .16s ease;}
+.word.bad{animation:shake .26s ease;}
+@keyframes popok{0%{transform:scale(.93);}100%{transform:scale(1);}}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-9px);}75%{transform:translateX(9px);}}
+.pop{
+  position:absolute;top:12px;right:14px;font-family:var(--mono);font-weight:700;font-size:18px;
+  color:var(--cyan-strong);opacity:0;transform:translateY(6px);transition:opacity .15s,transform .15s;white-space:nowrap;
+}
+.pop.show{opacity:1;transform:translateY(0);}
+.pop.bad{color:#FF9DA0;}
+.stage-note{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--muted);}
+.example-ink{color:#FF6B6E;font-weight:800;}
+.color-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+.cbtn{
+  min-height:70px;border-radius:20px;border:none;cursor:pointer;background:var(--c);color:#04101F;
+  font-family:var(--display);font-weight:400;font-size:25px;letter-spacing:.02em;
+  box-shadow:0 10px 24px -12px var(--c), inset 0 -3px 0 rgba(0,0,0,.18);
+  transition:transform .07s ease, filter .12s ease;
+}
+.cbtn:active{transform:scale(.97);}
+.color-grid:not(.is-live) .cbtn{filter:saturate(.5) brightness(.72);cursor:default;}
+.res-score{display:flex;align-items:baseline;gap:6px;margin:2px 0 10px;}
+.res-score b{font-family:var(--mono);font-size:46px;line-height:1.1;color:var(--cyan-strong);font-variant-numeric:tabular-nums;}
+.res-score span{font-size:18px;font-weight:700;color:var(--sub);}
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.res-grid div{background:rgba(255,255,255,.035);border:1px solid var(--line-soft);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0;}
+.res-grid span{font-size:12px;color:var(--muted);font-weight:600;}
+.res-grid b{font-family:var(--mono);font-size:18px;color:var(--text);}
+
+/* ---------- history ---------- */
+.hist-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+.hist-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(120,170,255,.08);}
+.hist-dot{width:10px;height:10px;border-radius:50%;flex:none;}
+.hist-dot.nb{background:var(--cyan);box-shadow:0 0 10px var(--cyan);}
+.hist-dot.st{background:var(--violet);box-shadow:0 0 10px var(--violet);}
+.hist-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.hist-main b{font-size:13.5px;font-weight:700;color:var(--text);}
+.hist-main span{font-size:12px;color:var(--muted);}
+.hist-item time{font-family:var(--mono);font-size:11.5px;color:var(--muted);white-space:nowrap;}
+.hist-empty{margin:0;padding:10px 4px;font-size:13.5px;color:var(--muted);line-height:1.5;list-style:none;}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:80;
+  transform:translate(-50%,10px);max-width:calc(100vw - 32px);
+  background:#13234D;border:1px solid rgba(79,227,239,.45);color:var(--text);
+  padding:11px 16px;border-radius:14px;font-size:14px;font-weight:600;text-align:center;
+  box-shadow:0 18px 40px -16px rgba(0,0,0,.9);opacity:0;pointer-events:none;
+  transition:opacity .2s ease, transform .2s ease;
+}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation:none !important;transition:none !important;}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-card">
+    <div class="hero-head">
+      <h1>두뇌 신경 자극 랩</h1>
+      <div class="beat-chip" aria-hidden="true"><b id="beatHz">40</b><i>Hz</i><span id="beatName">감마</span></div>
+    </div>
+    <p class="hero-sub">40Hz 바이노럴 · 듀얼 N-Back · 스트룹 30초</p>
+    <button id="installBtn" class="install-btn" type="button" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg>
+      앱으로 설치하기
+    </button>
+    <div class="scope-box">
+      <canvas id="scope" aria-hidden="true"></canvas>
+      <span class="scope-tag tag-l">L <b id="tagL">400</b>Hz</span>
+      <span class="scope-tag tag-r">R <b id="tagR">440</b>Hz</span>
+      <span class="scope-state" id="scopeState">사운드 꺼짐</span>
+    </div>
+  </div>
+</header>
+
+<section class="dock" aria-label="40Hz 바이노럴 사운드 컨트롤">
+  <div class="dock-inner">
+    <div class="dock-top">
+      <button id="playBtn" class="play-btn" type="button" aria-pressed="false" aria-label="바이노럴 사운드 재생">
+        <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.2c0-.8.9-1.3 1.6-.9l9 6.8c.6.4.6 1.3 0 1.7l-9 6.8c-.7.5-1.6 0-1.6-.9V5.2z"/></svg>
+        <svg class="ico-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.4"/></svg>
+      </button>
+      <div class="dock-meta">
+        <b id="dockTitle">40Hz 감마파</b>
+        <span id="dockState">꺼짐 · 눌러서 재생</span>
+      </div>
+      <div class="bands" role="group" aria-label="뇌파 대역 선택">
+        <button class="band is-on" data-band="gamma" type="button" aria-pressed="true">감마<b>40Hz</b></button>
+        <button class="band" data-band="beta" type="button" aria-pressed="false">베타<b>16Hz</b></button>
+        <button class="band" data-band="alpha" type="button" aria-pressed="false">알파<b>10Hz</b></button>
+      </div>
+    </div>
+    <p class="ear-note">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.6"/><rect x="17" y="14" width="4" height="6" rx="1.6"/></svg>
+      <span>이어폰을 끼면 좌우 귀 주파수 차이로 40Hz 감마파가 유도됩니다</span>
+    </p>
+    <div class="vol-row">
+      <label for="volRange">볼륨</label>
+      <input id="volRange" type="range" min="0" max="100" step="5" value="60" aria-label="사운드 볼륨">
+      <output id="volOut" for="volRange">60</output>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <section class="panel stats" id="statsPanel" aria-label="훈련 기록 대시보드">
+    <div class="panel-head">
+      <h2 class="display panel-title">오늘의 기록</h2>
+      <span class="chip" id="totalChip">총 0회 훈련</span>
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><span class="stat-label">오늘 훈련</span><b class="stat-val" id="statToday">0<small>회</small></b></div>
+      <div class="stat"><span class="stat-label">최고 N-Back</span><b class="stat-val" id="statBestN">—</b></div>
+      <div class="stat"><span class="stat-label">스트룹 최고점</span><b class="stat-val" id="statBestStroop">—</b></div>
+      <div class="stat"><span class="stat-label">최고 반응속도</span><b class="stat-val" id="statBestRt">—</b></div>
+    </div>
+  </section>
+
+  <section class="col-main">
+    <div class="tabs" role="tablist" aria-label="훈련 선택">
+      <button class="tab is-on" id="tabNback" role="tab" aria-selected="true" aria-controls="panelNback" data-tab="nback" type="button"><small>훈련 1</small>듀얼 N-Back</button>
+      <button class="tab" id="tabStroop" role="tab" aria-selected="false" aria-controls="panelStroop" data-tab="stroop" type="button"><small>훈련 2</small>스트룹 색깔</button>
+    </div>
+
+    <section class="panel game" id="panelNback" role="tabpanel" aria-labelledby="tabNback">
+      <div class="game-head">
+        <h2 class="display game-title">듀얼 N-Back</h2>
+        <p class="game-desc">칸에 빛이 나고 소리가 동시에 들립니다. 지금 것이 <b>N번째 전</b>과 같으면 누르세요. 둘 다 같으면 <b>둘 다</b> 누릅니다.</p>
+      </div>
+
+      <div class="nb-setup">
+        <div class="field">
+          <span class="field-label" id="nLabel">기억 간격 (N)</span>
+          <div class="n-pills" role="group" aria-labelledby="nLabel">
+            <button class="n-pill" data-n="1" type="button">1-Back</button>
+            <button class="n-pill is-on" data-n="2" type="button">2-Back</button>
+            <button class="n-pill" data-n="3" type="button">3-Back</button>
+            <button class="n-pill" data-n="4" type="button">4-Back</button>
+          </div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="hintToggle">
+          <span class="switch-ui" aria-hidden="true"></span>
+          <span class="switch-text">소리 이름 보기</span>
+        </label>
+      </div>
+
+      <div class="nb-stage">
+        <div class="stage-top">
+          <span class="stage-count" id="nbTrial">시행 0 / 20</span>
+          <div class="bar"><i id="nbBar"></i></div>
+        </div>
+        <div class="grid-wrap">
+          <div class="grid" id="nbGrid" role="img" aria-label="3x3 자극 격자">
+            <div class="cell" data-i="0"></div><div class="cell" data-i="1"></div><div class="cell" data-i="2"></div>
+            <div class="cell" data-i="3"></div><div class="cell" data-i="4"></div><div class="cell" data-i="5"></div>
+            <div class="cell" data-i="6"></div><div class="cell" data-i="7"></div><div class="cell" data-i="8"></div>
+          </div>
+          <div class="grid-overlay" id="nbOverlay" hidden></div>
+        </div>
+        <div class="tone-hint is-off" id="toneHint"><span class="note-icon">♪</span>소리 힌트 꺼짐</div>
+      </div>
+
+      <div class="match-row">
+        <button class="match pos" id="btnPos" type="button" disabled>
+          <span class="m-main">위치 같음</span><span class="m-sub">빛이 난 칸이 같을 때</span>
+        </button>
+        <button class="match aud" id="btnAud" type="button" disabled>
+          <span class="m-main">소리 같음</span><span class="m-sub">들린 소리가 같을 때</span>
+        </button>
+      </div>
+
+      <div class="actions" id="nbActions">
+        <button class="btn primary" id="nbStart" type="button">훈련 시작</button>
+        <button class="btn ghost" id="nbAbort" type="button" hidden>중단</button>
+      </div>
+
+      <div class="result" id="nbResult" hidden>
+        <div class="res-head"><h3 class="display">훈련 완료</h3><span class="res-badge" id="nbBadge" hidden>새 기록</span></div>
+        <div class="res-row"><span>위치 정확도</span><div class="bar"><i id="resVisBar"></i></div><b id="resVis">0%</b></div>
+        <div class="res-row"><span>소리 정확도</span><div class="bar"><i id="resAudBar"></i></div><b id="resAud">0%</b></div>
+        <p class="res-detail" id="resVisDetail"></p>
+        <p class="res-detail" id="resAudDetail"></p>
+        <div class="verdict" id="nbVerdict"></div>
+        <div class="actions">
+          <button class="btn primary" id="nbAgain" type="button">다시 하기</button>
+          <button class="btn ghost" id="nbChange" type="button">단계 바꾸기</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel game" id="panelStroop" role="tabpanel" aria-labelledby="tabStroop" hidden>
+      <div class="game-head">
+        <h2 class="display game-title">스트룹 색깔 간섭</h2>
+        <p class="game-desc">글자의 뜻이 아니라 <b>글씨가 칠해진 색깔</b>을 고르세요. 30초 동안 최대한 많이!</p>
+      </div>
+
+      <div class="st-hud">
+        <div class="hud"><span>남은 시간</span><b class="timer" id="stTime">30.0</b></div>
+        <div class="hud"><span>점수</span><b id="stScore">0</b></div>
+        <div class="hud"><span>콤보</span><b id="stCombo">0</b></div>
+      </div>
+      <div class="bar st-bar"><i id="stProg"></i></div>
+
+      <div class="word-stage" id="stStage">
+        <span class="word" id="stWord" style="color:#FF6B6E">파랑</span>
+        <span class="pop" id="stPop" aria-hidden="true"></span>
+      </div>
+      <p class="stage-note" id="stNote">시작을 누르면 30초가 흐릅니다. 예: <b class="example-ink">파랑</b> 이 빨갛게 칠해져 있으면 <b>빨강</b> 버튼!</p>
+
+      <div class="color-grid" id="colorGrid" role="group" aria-label="글씨 색깔 고르기">
+        <button class="cbtn" data-color="0" style="--c:#FF6B6E" type="button" aria-label="빨강"><span>빨강</span></button>
+        <button class="cbtn" data-color="1" style="--c:#78ACFF" type="button" aria-label="파랑"><span>파랑</span></button>
+        <button class="cbtn" data-color="2" style="--c:#4ADE80" type="button" aria-label="초록"><span>초록</span></button>
+        <button class="cbtn" data-color="3" style="--c:#FFE066" type="button" aria-label="노랑"><span>노랑</span></button>
+      </div>
+
+      <div class="actions" id="stActions">
+        <button class="btn primary" id="stStart" type="button">30초 시작</button>
+        <button class="btn ghost" id="stAbort" type="button" hidden>중단</button>
+      </div>
+
+      <div class="result" id="stResult" hidden>
+        <div class="res-head"><h3 class="display">30초 완료</h3><span class="res-badge" id="stBadge" hidden>새 기록</span></div>
+        <div class="res-score"><b id="stFinalScore">0</b><span>점</span></div>
+        <div class="res-grid">
+          <div><span>정답</span><b id="stFinalCorrect">0</b></div>
+          <div><span>정확도</span><b id="stFinalAcc">0%</b></div>
+          <div><span>평균 반응속도</span><b id="stFinalRt">—</b></div>
+          <div><span>최고 콤보</span><b id="stFinalCombo">0</b></div>
+        </div>
+        <p class="res-detail" id="stDetail"></p>
+        <div class="verdict" id="stVerdict"></div>
+        <div class="actions">
+          <button class="btn primary" id="stAgain" type="button">다시 하기</button>
+          <button class="btn ghost" id="stClose" type="button">닫기</button>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <section class="panel history" id="historyPanel" aria-label="최근 기록">
+    <div class="panel-head"><h2 class="display panel-title">최근 기록</h2></div>
+    <ul class="hist-list" id="histList"></ul>
+  </section>
+</main>
+
+<audio id="fallbackAudio" src="gamma40hz.mp3" loop preload="auto"></audio>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= tiny helpers ================= */
+function $(sel, root){ return (root || document).querySelector(sel); }
+function $$(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+function randInt(n){ return Math.floor(Math.random() * n); }
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function toInt(v, def){ var n = parseInt(v, 10); return isFinite(n) ? n : def; }
+function dateKey(d){ d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function timeLabel(ts){
+  var d = new Date(ts);
+  return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+/* ================= saved records: one key per item, never written on load ================= */
+var K = {
+  bestN: 'brainlab_best_n',
+  bestStroop: 'brainlab_best_stroop_score',
+  bestRt: 'brainlab_best_reaction_ms',
+  total: 'brainlab_total_sessions',
+  history: 'brainlab_history',
+  settingN: 'brainlab_setting_n',
+  hintOn: 'brainlab_hint_on',
+  band: 'brainlab_band',
+  volume: 'brainlab_volume'
+};
+function lsGet(key){ try { return window.localStorage.getItem(key); } catch(e){ return null; } }
+function lsSet(key, val){ try { window.localStorage.setItem(key, String(val)); } catch(e){} }
+
+var bestN = clamp(toInt(lsGet(K.bestN), 0), 0, 4);
+var bestStroop = Math.max(0, toInt(lsGet(K.bestStroop), 0));
+var bestRt = Math.max(0, toInt(lsGet(K.bestRt), 0));
+var totalSessions = Math.max(0, toInt(lsGet(K.total), 0));
+var history = [];
+try {
+  var rawHist = JSON.parse(lsGet(K.history) || '[]');
+  if (Array.isArray(rawHist)) history = rawHist.filter(function(x){ return x && typeof x === 'object'; });
+} catch(e){ history = []; }
+var settingN = clamp(toInt(lsGet(K.settingN), 2), 1, 4);
+var hintOn = lsGet(K.hintOn) === '1';
+var band = lsGet(K.band) || 'gamma';
+if (band !== 'gamma' && band !== 'beta' && band !== 'alpha') band = 'gamma';
+var volume = clamp(toInt(lsGet(K.volume), 60), 0, 100);
+
+/* ================= toast ================= */
+var toastTimer = 0;
+function toast(msg){
+  var t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2400);
+}
+
+/* ================= 40Hz binaural engine (WebAudio → mp3 file fallback) ================= */
+var BANDS = {
+  gamma: { name: '감마', beat: 40, L: 400, R: 440 },
+  beta:  { name: '베타', beat: 16, L: 400, R: 416 },
+  alpha: { name: '알파', beat: 10, L: 400, R: 410 }
+};
+var AudioCtor = window.AudioContext || window.webkitAudioContext || null;
+var actx = null, masterGain = null, bgGain = null, merger = null;
+var oscNodes = [];
+var audioPlaying = false, audioMode = null; /* 'webaudio' | 'file' */
+var fallbackAudio = $('#fallbackAudio');
+
+function volFrac(){ return clamp(volume / 100, 0, 1); }
+
+function ensureGraph(){
+  if (actx) return true;
+  if (!AudioCtor) return false;
+  actx = new AudioCtor();
+  masterGain = actx.createGain();
+  masterGain.gain.value = volFrac();
+  masterGain.connect(actx.destination);
+  bgGain = actx.createGain();
+  bgGain.gain.value = 0;
+  bgGain.connect(masterGain);
+  merger = actx.createChannelMerger(2);
+  merger.connect(bgGain);
+  return true;
+}
+function primeAudio(){
+  try {
+    if (!AudioCtor) return;
+    if (!actx) ensureGraph();
+    if (actx && actx.state === 'suspended') {
+      var p = actx.resume();
+      if (p && p.catch) p.catch(function(){});
+    }
+  } catch(e){}
+}
+function stopOsc(){
+  var now = actx ? actx.currentTime : 0;
+  if (bgGain && actx) {
+    try {
+      bgGain.gain.cancelScheduledValues(now);
+      bgGain.gain.setValueAtTime(bgGain.gain.value, now);
+      bgGain.gain.linearRampToValueAtTime(0.0001, now + 0.18);
+    } catch(e){}
+  }
+  var old = oscNodes; oscNodes = [];
+  old.forEach(function(o){ try { o.stop(now + 0.22); } catch(e){} });
+}
+function startBinaural(){
+  if (!actx || !merger || !bgGain) return;
+  stopOsc();
+  var b = BANDS[band];
+  var now = actx.currentTime;
+  var oL = actx.createOscillator(), oR = actx.createOscillator();
+  oL.type = 'sine'; oR.type = 'sine';
+  oL.frequency.value = b.L; oR.frequency.value = b.R;
+  var eL = actx.createGain(), eR = actx.createGain();
+  eL.gain.value = 0.16; eR.gain.value = 0.16;
+  oL.connect(eL); eL.connect(merger, 0, 0);
+  oR.connect(eR); eR.connect(merger, 0, 1);
+  bgGain.gain.cancelScheduledValues(now);
+  bgGain.gain.setValueAtTime(0.0001, now);
+  bgGain.gain.linearRampToValueAtTime(1, now + 0.45);
+  oL.start(now); oR.start(now);
+  oscNodes = [oL, oR];
+  oL.onended = function(){ try { eL.disconnect(); oL.disconnect(); } catch(e){} };
+  oR.onended = function(){ try { eR.disconnect(); oR.disconnect(); } catch(e){} };
+}
+function startAudio(){
+  if (audioPlaying) return Promise.resolve();
+  var ok = false;
+  function fallback(){
+    band = 'gamma'; /* the bundled file is the 40Hz gamma mix */
+    try {
+      fallbackAudio.currentTime = 0;
+      fallbackAudio.volume = clamp(volFrac(), 0, 1);
+      var p = fallbackAudio.play();
+      if (!p || !p.then) {
+        audioMode = 'file'; audioPlaying = true; ok = true;
+        toast('실시간 생성 대신 40Hz 감마 파일로 재생합니다');
+        renderAudioUI();
+        return Promise.resolve();
+      }
+      return p.then(function(){
+        audioMode = 'file'; audioPlaying = true; ok = true;
+        toast('실시간 생성 대신 40Hz 감마 파일로 재생합니다');
+        renderAudioUI();
+      }).catch(function(){
+        audioPlaying = false; audioMode = null;
+        toast('소리를 재생할 수 없어요. 기기 음량을 확인해 주세요');
+        renderAudioUI();
+      });
+    } catch(e2){
+      audioPlaying = false; audioMode = null;
+      toast('소리를 재생할 수 없어요. 기기 음량을 확인해 주세요');
+      renderAudioUI();
+      return Promise.resolve();
+    }
+  }
+  try {
+    if (ensureGraph()) {
+      var res = (actx.state !== 'running') ? actx.resume() : null;
+      var afterResume = function(){
+        if (actx && actx.state === 'running') {
+          startBinaural();
+          audioMode = 'webaudio'; audioPlaying = true; ok = true;
+          renderAudioUI();
+        } else {
+          return fallback();
+        }
+      };
+      if (res && res.then) {
+        return res.then(afterResume, function(){ return fallback(); });
+      }
+      return Promise.resolve(afterResume());
+    }
+  } catch(e){ ok = false; }
+  return fallback();
+}
+function stopAudio(){
+  if (audioMode === 'webaudio') stopOsc();
+  try { if (fallbackAudio && !fallbackAudio.paused) fallbackAudio.pause(); } catch(e){}
+  audioPlaying = false; audioMode = null;
+  renderAudioUI();
+}
+function applyVolume(){
+  if (actx && masterGain) {
+    try { masterGain.gain.setTargetAtTime(volFrac(), actx.currentTime, 0.02); }
+    catch(e){ masterGain.gain.value = volFrac(); }
+  }
+  if (fallbackAudio) fallbackAudio.volume = clamp(volFrac(), 0, 1);
+}
+function updateVolUI(){
+  $('#volOut').textContent = String(volume);
+  $('#volRange').style.setProperty('--pct', volume + '%');
+  $('#volRange').value = String(volume);
+}
+function renderAudioUI(){
+  var b = BANDS[band];
+  $('#dockTitle').textContent = b.beat + 'Hz ' + b.name + '파';
+  $('#dockState').textContent = audioPlaying
+    ? (audioMode === 'webaudio' ? '재생 중 · 실시간 생성' : '재생 중 · 40Hz 파일')
+    : '꺼짐 · 눌러서 재생';
+  $('#beatHz').textContent = String(b.beat);
+  $('#beatName').textContent = b.name;
+  $('#tagL').textContent = String(b.L);
+  $('#tagR').textContent = String(b.R);
+  $('#scopeState').textContent = audioPlaying ? ('재생 중 · 좌우 차이 ' + b.beat + 'Hz') : '사운드 꺼짐';
+  var pb = $('#playBtn');
+  pb.setAttribute('aria-pressed', audioPlaying ? 'true' : 'false');
+  pb.setAttribute('aria-label', audioPlaying ? '바이노럴 사운드 정지' : '바이노럴 사운드 재생');
+  document.body.classList.toggle('audio-on', audioPlaying);
+  $$('.band').forEach(function(el){
+    var on = el.getAttribute('data-band') === band;
+    el.classList.toggle('is-on', on);
+    el.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function onBandClick(next){
+  if (!BANDS[next]) return;
+  if (next === band && !(audioPlaying && audioMode === 'file')) return;
+  if (audioPlaying && audioMode === 'file' && next !== 'gamma') {
+    toast('파일 모드에서는 40Hz 감마만 재생됩니다');
+    return;
+  }
+  band = next;
+  lsSet(K.band, band);
+  if (audioPlaying && audioMode === 'webaudio') startBinaural();
+  renderAudioUI();
+}
+
+/* ---------- oscilloscope canvas ---------- */
+var scope = $('#scope');
+var sctx = scope.getContext ? scope.getContext('2d') : null;
+var scopeW = 0, scopeH = 0, scopeT0 = (window.performance && performance.now) ? performance.now() : 0;
+function sizeScope(){
+  if (!sctx) return;
+  var r = scope.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  scope.width = Math.round(r.width * dpr);
+  scope.height = Math.round(r.height * dpr);
+  scopeW = r.width; scopeH = r.height;
+  sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function drawScope(ts){
+  requestAnimationFrame(drawScope);
+  if (!sctx || document.hidden || !scopeW) return;
+  var t = reduceMotion ? 0 : ((ts || 0) - scopeT0) / 1000;
+  var w = scopeW, h = scopeH;
+  sctx.clearRect(0, 0, w, h);
+  sctx.lineWidth = 1;
+  sctx.strokeStyle = 'rgba(110,180,255,0.08)';
+  var gx, gy;
+  for (gx = 24; gx < w; gx += 40) { sctx.beginPath(); sctx.moveTo(gx + .5, 0); sctx.lineTo(gx + .5, h); sctx.stroke(); }
+  for (gy = 26; gy < h - 14; gy += 16) { sctx.beginPath(); sctx.moveTo(0, gy + .5); sctx.lineTo(w, gy + .5); sctx.stroke(); }
+  var b = BANDS[band];
+  var amp = audioPlaying ? Math.min(11, h * 0.13) : 1.0;
+  var cyL = h * 0.40, cyR = h * 0.64;
+  var baseCycles = b.beat === 40 ? 7 : (b.beat === 16 ? 5.2 : 4.2);
+  var beatCycles = b.beat * 0.045;
+  function trace(color, cy, cycles, phaseOff){
+    sctx.beginPath();
+    for (var x = 0; x <= w; x += 2) {
+      var u = x / w;
+      var ph = u * cycles * Math.PI * 2 + t * 2.1 + phaseOff;
+      var y = cy + Math.sin(ph) * amp * (0.88 + 0.12 * Math.sin(u * 5 + t * 1.3));
+      if (x === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
+    }
+    sctx.strokeStyle = color;
+    sctx.lineWidth = 1.8;
+    sctx.shadowColor = color;
+    sctx.shadowBlur = audioPlaying ? 10 : 3;
+    sctx.stroke();
+    sctx.shadowBlur = 0;
+  }
+  trace('#4FE3EF', cyL, baseCycles, 0);
+  trace('#B79BFF', cyR, baseCycles + beatCycles, 0.7);
+}
+
+/* ================= stimulus tones (8 mallet/bell notes) ================= */
+var TONES = [
+  { id: 'c4', sol: '도', name: 'C4', f: 261.63 },
+  { id: 'd4', sol: '레', name: 'D4', f: 293.66 },
+  { id: 'e4', sol: '미', name: 'E4', f: 329.63 },
+  { id: 'f4', sol: '파', name: 'F4', f: 349.23 },
+  { id: 'g4', sol: '솔', name: 'G4', f: 392.00 },
+  { id: 'a4', sol: '라', name: 'A4', f: 440.00 },
+  { id: 'b4', sol: '시', name: 'B4', f: 493.88 },
+  { id: 'c5', sol: '도', name: 'C5', f: 523.25 }
+];
+function playTone(i){
+  var tone = TONES[i];
+  if (!tone) return;
+  if (actx && actx.state === 'running' && masterGain) {
+    var t0 = actx.currentTime + 0.01;
+    var parts = [[1, 0.60, 0.22], [2, 0.10, 0.10], [3.93, 0.16, 0.045], [9.8, 0.04, 0.02]];
+    for (var p = 0; p < parts.length; p++) {
+      (function(part){
+        var o = actx.createOscillator();
+        o.type = 'sine';
+        o.frequency.value = tone.f * part[0];
+        var g = actx.createGain();
+        var peak = Math.max(0.0003, part[1] * 0.55);
+        var end = t0 + Math.max(0.28, part[2] * 4.5);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(peak, t0 + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0001, end);
+        o.connect(g); g.connect(masterGain);
+        o.start(t0); o.stop(end + 0.05);
+        o.onended = function(){ try { o.disconnect(); g.disconnect(); } catch(e){} };
+      })(parts[p]);
+    }
+    return;
+  }
+  try {
+    var a = new Audio('tone_' + tone.id + '.mp3');
+    a.volume = clamp(volFrac(), 0, 1);
+    var pr = a.play();
+    if (pr && pr.catch) pr.catch(function(){});
+  } catch(e){}
+}
+
+/* ================= dashboard + history ================= */
+function todayCount(){
+  var k = dateKey(), c = 0;
+  for (var i = 0; i < history.length; i++) {
+    var e = history[i];
+    var d = e.date || (e.ts ? dateKey(new Date(e.ts)) : '');
+    if (d === k) c++;
+  }
+  return c;
+}
+function renderDashboard(){
+  $('#statToday').innerHTML = todayCount() + '<small>회</small>';
+  $('#statBestN').innerHTML = bestN > 0 ? (bestN + '<small>-Back</small>') : '—';
+  $('#statBestStroop').innerHTML = bestStroop > 0 ? String(bestStroop) : '—';
+  $('#statBestRt').innerHTML = bestRt > 0 ? (bestRt + '<small>ms</small>') : '—';
+  $('#totalChip').textContent = '총 ' + totalSessions + '회 훈련';
+}
+function renderHistory(){
+  var list = $('#histList');
+  list.textContent = '';
+  if (!history.length) {
+    var empty = document.createElement('li');
+    empty.className = 'hist-empty';
+    empty.textContent = '아직 기록이 없어요. 첫 훈련을 시작해 보세요.';
+    list.appendChild(empty);
+    return;
+  }
+  history.slice(0, 6).forEach(function(e){
+    var li = document.createElement('li'); li.className = 'hist-item';
+    var dot = document.createElement('span'); dot.className = 'hist-dot ' + (e.type === 'nback' ? 'nb' : 'st');
+    var main = document.createElement('div'); main.className = 'hist-main';
+    var b = document.createElement('b');
+    var s = document.createElement('span');
+    if (e.type === 'nback') {
+      b.textContent = '듀얼 N-Back ' + toInt(e.n, 0) + '단계';
+      s.textContent = '위치 ' + Math.round((Number(e.visAcc) || 0) * 100) + '% · 소리 ' + Math.round((Number(e.audAcc) || 0) * 100) + '%';
+    } else {
+      b.textContent = '스트룹 ' + toInt(e.score, 0) + '점 · 정확도 ' + Math.round((Number(e.acc) || 0) * 100) + '%';
+      s.textContent = '평균 ' + toInt(e.avgRT, 0) + 'ms · 최고 ' + toInt(e.maxCombo, 0) + '콤보';
+    }
+    main.appendChild(b); main.appendChild(s);
+    var time = document.createElement('time');
+    var ts = Number(e.ts) || Date.now();
+    time.textContent = timeLabel(ts);
+    if (e.date) time.setAttribute('datetime', String(e.date));
+    li.appendChild(dot); li.appendChild(main); li.appendChild(time);
+    list.appendChild(li);
+  });
+}
+function saveSession(entry){
+  history.unshift(entry);
+  if (history.length > 60) history.length = 60;
+  lsSet(K.history, JSON.stringify(history));
+  totalSessions += 1;
+  lsSet(K.total, totalSessions);
+  renderDashboard();
+  renderHistory();
+}
+
+/* ================= training 1: dual N-back ================= */
+var NB_TRIALS = 20, NB_INTERVAL = 3000, NB_FLASH = 600;
+var grid = $('#nbGrid');
+var cells = $$('.cell', grid);
+var nbOverlay = $('#nbOverlay');
+var btnPos = $('#btnPos'), btnAud = $('#btnAud');
+var nbTrialEl = $('#nbTrial'), nbBarEl = $('#nbBar'), toneHintEl = $('#toneHint');
+var nbActions = $('#nbActions'), nbStart = $('#nbStart'), nbAbort = $('#nbAbort');
+var nbResult = $('#nbResult');
+var nb = { phase: 'idle', n: settingN, seq: null, t: -1, resp: [], timers: [], curTone: -1 };
+
+function nbLater(fn, ms){ var id = setTimeout(fn, ms); nb.timers.push(id); return id; }
+function nbClear(){ nb.timers.forEach(clearTimeout); nb.timers = []; }
+function nbSetSetupDisabled(dis){ $$('.n-pill').forEach(function(b){ b.disabled = dis; }); }
+function showOverlay(text){
+  nbOverlay.textContent = text;
+  nbOverlay.classList.toggle('small', text === '준비' || text === '끝');
+  nbOverlay.hidden = false;
+}
+function setToneHint(toneIdx){
+  toneHintEl.textContent = '';
+  var icon = document.createElement('span');
+  icon.className = 'note-icon'; icon.textContent = '♪';
+  toneHintEl.appendChild(icon);
+  if (toneIdx === null || toneIdx < 0 || !hintOn) {
+    toneHintEl.appendChild(document.createTextNode(hintOn ? ' 소리 힌트 켜짐 · 시행 때 표시' : ' 소리 힌트 꺼짐'));
+    toneHintEl.className = 'tone-hint is-off';
+    toneHintEl.removeAttribute('data-tone');
+    return;
+  }
+  var tn = TONES[toneIdx];
+  toneHintEl.appendChild(document.createTextNode(' ' + (toneIdx + 1) + '번 · ' + tn.sol + ' (' + tn.name + ')'));
+  toneHintEl.className = 'tone-hint';
+  toneHintEl.setAttribute('data-tone', String(toneIdx));
+}
+function makeSeqOnce(len, n){
+  var pos = [], aud = [], pm = 0, am = 0, t;
+  for (t = 0; t < len; t++) {
+    if (t < n) { pos.push(randInt(9)); aud.push(randInt(8)); continue; }
+    if (Math.random() < 0.3) { pos.push(pos[t - n]); pm++; }
+    else { var p; do { p = randInt(9); } while (p === pos[t - n]); pos.push(p); }
+    if (Math.random() < 0.3) { aud.push(aud[t - n]); am++; }
+    else { var a; do { a = randInt(8); } while (a === aud[t - n]); aud.push(a); }
+  }
+  return { pos: pos, aud: aud, pm: pm, am: am };
+}
+function makeSeq(len, n){
+  var i, s;
+  for (i = 0; i < 400; i++) {
+    s = makeSeqOnce(len, n);
+    if (s.pm >= 3 && s.am >= 3 && s.pm <= 10 && s.am <= 10) return s;
+  }
+  /* deterministic fallback: force a few matches */
+  s = makeSeqOnce(len, n);
+  if (s.pm < 3) { s.pos[n + 6] = s.pos[6]; s.pos[n + 10] = s.pos[10]; s.pos[n + 14] = s.pos[14]; }
+  if (s.am < 3) { s.aud[n + 7] = s.aud[7]; s.aud[n + 11] = s.aud[11]; s.aud[n + 15] = s.aud[15]; }
+  return s;
+}
+function nbResetBoard(){
+  cells.forEach(function(c){ c.classList.remove('lit'); });
+  grid.removeAttribute('data-lit');
+  nb.curTone = -1;
+  setToneHint(null);
+}
+function nbStartSession(){
+  if (nb.phase === 'countdown' || nb.phase === 'running') return;
+  primeAudio();
+  nb.n = settingN;
+  nb.seq = makeSeq(NB_TRIALS, nb.n);
+  nb.resp = [];
+  for (var i = 0; i < NB_TRIALS; i++) nb.resp.push({ pos: false, aud: false });
+  nb.t = -1;
+  nb.phase = 'countdown';
+  nbClear();
+  nbResetBoard();
+  nbResult.hidden = true;
+  nbActions.hidden = false;
+  nbStart.hidden = true;
+  nbAbort.hidden = false;
+  btnPos.disabled = true; btnAud.disabled = true;
+  btnPos.classList.remove('pressed'); btnAud.classList.remove('pressed');
+  nbSetSetupDisabled(true);
+  nbTrialEl.textContent = '준비…';
+  nbBarEl.style.width = '0%';
+  var steps = ['준비', '3', '2', '1'];
+  var k = 0;
+  showOverlay(steps[0]);
+  nbLater(function step(){
+    k++;
+    if (k < steps.length) {
+      showOverlay(steps[k]);
+      nbLater(step, k === 1 ? 800 : 600);
+    } else {
+      nbOverlay.hidden = true;
+      if (nb.phase !== 'countdown') return;
+      nb.phase = 'running';
+      nb.t = 0;
+      runTrial();
+    }
+  }, 800);
+}
+function runTrial(){
+  if (nb.phase !== 'running') return;
+  var t = nb.t, seq = nb.seq;
+  var posIdx = seq.pos[t], audIdx = seq.aud[t];
+  nb.resp[t] = { pos: false, aud: false };
+  nb.curTone = audIdx;
+  btnPos.classList.remove('pressed'); btnAud.classList.remove('pressed');
+  btnPos.disabled = false; btnAud.disabled = false;
+  nbTrialEl.textContent = '시행 ' + (t + 1) + ' / ' + NB_TRIALS;
+  nbBarEl.style.width = Math.round((t + 1) / NB_TRIALS * 100) + '%';
+  cells.forEach(function(c){ c.classList.remove('lit'); });
+  var cell = cells[posIdx];
+  cell.classList.add('lit');
+  grid.setAttribute('data-lit', String(posIdx));
+  setToneHint(audIdx);
+  playTone(audIdx);
+  nbLater(function(){ cell.classList.remove('lit'); }, NB_FLASH);
+  nbLater(function(){
+    if (nb.phase !== 'running') return;
+    if (nb.t >= NB_TRIALS - 1) finishNback();
+    else { nb.t++; runTrial(); }
+  }, NB_INTERVAL);
+}
+function nbPress(kind){
+  if (nb.phase !== 'running' || nb.t < 0) return;
+  var r = nb.resp[nb.t];
+  if (!r || r[kind]) return;
+  r[kind] = true;
+  (kind === 'pos' ? btnPos : btnAud).classList.add('pressed');
+}
+function finishNback(){
+  if (nb.phase !== 'running') return;
+  nb.phase = 'done';
+  nbClear();
+  cells.forEach(function(c){ c.classList.remove('lit'); });
+  btnPos.classList.remove('pressed'); btnAud.classList.remove('pressed');
+  btnPos.disabled = true; btnAud.disabled = true;
+  setToneHint(null);
+  nbActions.hidden = true;
+  nbSetSetupDisabled(false);
+  var n = nb.n, seq = nb.seq, t;
+  var vis = { hit: 0, miss: 0, fa: 0 }, aud = { hit: 0, miss: 0, fa: 0 };
+  for (t = 0; t < NB_TRIALS; t++) {
+    var r = nb.resp[t] || {};
+    if (t >= n) {
+      var vm = seq.pos[t] === seq.pos[t - n];
+      if (vm) { if (r.pos) vis.hit++; else vis.miss++; } else if (r.pos) vis.fa++;
+      var am = seq.aud[t] === seq.aud[t - n];
+      if (am) { if (r.aud) aud.hit++; else aud.miss++; } else if (r.aud) aud.fa++;
+    } else {
+      if (r.pos) vis.fa++;
+      if (r.aud) aud.fa++;
+    }
+  }
+  function pct(o){ var d = o.hit + o.miss + o.fa; return d ? o.hit / d : 0; }
+  var visAcc = pct(vis), audAcc = pct(aud), overall = (visAcc + audAcc) / 2;
+  var vP = Math.round(visAcc * 100), aP = Math.round(audAcc * 100);
+  var verdict, tone;
+  if (overall >= 0.8) {
+    tone = 'up';
+    verdict = n < 4 ? ('승급 추천 · ' + (n + 1) + '-Back에 도전해 보세요!') : '최고 단계 4-Back 통과! 정말 대단해요.';
+  } else if (overall < 0.5) {
+    tone = 'down';
+    verdict = n > 1 ? ('한 단계 쉬운 ' + (n - 1) + '-Back부터 다시 해 보세요.') : '1-Back부터 천천히 다시 해 보세요.';
+  } else {
+    tone = 'keep';
+    verdict = n + '-Back 유지 · 두 정확도가 모두 80%를 넘으면 승급입니다.';
+  }
+  var newBest = false;
+  if (overall >= 0.8 && n > bestN) { bestN = n; lsSet(K.bestN, bestN); newBest = true; }
+  $('#resVis').textContent = vP + '%';
+  $('#resAud').textContent = aP + '%';
+  $('#resVisBar').style.width = vP + '%';
+  $('#resAudBar').style.width = aP + '%';
+  $('#resVisDetail').textContent = '위치 · 맞춤 ' + vis.hit + ' · 놓침 ' + vis.miss + ' · 헛누름 ' + vis.fa;
+  $('#resAudDetail').textContent = '소리 · 맞춤 ' + aud.hit + ' · 놓침 ' + aud.miss + ' · 헛누름 ' + aud.fa;
+  var vEl = $('#nbVerdict');
+  vEl.textContent = verdict;
+  vEl.className = 'verdict ' + tone;
+  $('#nbBadge').hidden = !newBest;
+  nbResult.hidden = false;
+  saveSession({
+    type: 'nback', ts: Date.now(), date: dateKey(), n: n,
+    visAcc: Math.round(visAcc * 1000) / 1000, audAcc: Math.round(audAcc * 1000) / 1000,
+    overall: Math.round(overall * 1000) / 1000,
+    visHit: vis.hit, visMiss: vis.miss, visFa: vis.fa,
+    audHit: aud.hit, audMiss: aud.miss, audFa: aud.fa
+  });
+  if (!reduceMotion) { try { nbResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch(e){} }
+}
+function nbAbortSession(){
+  if (nb.phase !== 'countdown' && nb.phase !== 'running') return;
+  nb.phase = 'idle';
+  nbClear();
+  nbOverlay.hidden = true;
+  nbResetBoard();
+  btnPos.disabled = true; btnAud.disabled = true;
+  btnPos.classList.remove('pressed'); btnAud.classList.remove('pressed');
+  nbTrialEl.textContent = '시행 0 / ' + NB_TRIALS;
+  nbBarEl.style.width = '0%';
+  nbActions.hidden = false; nbStart.hidden = false; nbAbort.hidden = true;
+  nbSetSetupDisabled(false);
+  nbResult.hidden = true;
+}
+function nbBackToIdle(){
+  nb.phase = 'idle';
+  nbClear();
+  nbOverlay.hidden = true;
+  nbResetBoard();
+  btnPos.disabled = true; btnAud.disabled = true;
+  btnPos.classList.remove('pressed'); btnAud.classList.remove('pressed');
+  nbTrialEl.textContent = '시행 0 / ' + NB_TRIALS;
+  nbBarEl.style.width = '0%';
+  nbActions.hidden = false; nbStart.hidden = false; nbAbort.hidden = true;
+  nbResult.hidden = true;
+  nbSetSetupDisabled(false);
+}
+
+/* ================= training 2: stroop (30s) ================= */
+var COLORS = [
+  { id: 'red', name: '빨강', hex: '#FF6B6E' },
+  { id: 'blue', name: '파랑', hex: '#78ACFF' },
+  { id: 'green', name: '초록', hex: '#4ADE80' },
+  { id: 'yellow', name: '노랑', hex: '#FFE066' }
+];
+var ST_MS = 30000, ST_LIMIT = 2400;
+var stWord = $('#stWord'), stStage = $('#stStage'), stPop = $('#stPop'), stNote = $('#stNote');
+var stTime = $('#stTime'), stScore = $('#stScore'), stCombo = $('#stCombo'), stProg = $('#stProg');
+var stStart = $('#stStart'), stAbort = $('#stAbort'), stActions = $('#stActions'), stResult = $('#stResult');
+var colorGrid = $('#colorGrid');
+var st = {
+  phase: 'idle', endAt: 0, trialAt: 0, locked: true, raf: 0,
+  trialTimer: 0, nextTimer: 0, popTimer: 0, countTimers: [],
+  word: -1, ink: -1, score: 0, combo: 0, maxCombo: 0, correct: 0, wrong: 0, timeout: 0, rtSum: 0, rtCount: 0
+};
+function stClear(){
+  cancelAnimationFrame(st.raf); st.raf = 0;
+  clearTimeout(st.trialTimer); clearTimeout(st.nextTimer); clearTimeout(st.popTimer);
+  st.countTimers.forEach(clearTimeout); st.countTimers = [];
+}
+function stColorLive(live){
+  colorGrid.classList.toggle('is-live', live);
+  $$('.cbtn', colorGrid).forEach(function(b){ b.setAttribute('aria-disabled', live ? 'false' : 'true'); });
+}
+function wordMuted(text){
+  stWord.className = 'word in-muted';
+  stWord.textContent = text;
+  stWord.style.color = '';
+  stWord.removeAttribute('aria-label');
+}
+function showPop(text, bad){
+  stPop.textContent = text;
+  stPop.className = 'pop show' + (bad ? ' bad' : '');
+  clearTimeout(st.popTimer);
+  st.popTimer = setTimeout(function(){ stPop.className = 'pop'; }, 800);
+}
+function updateStroopHud(){
+  stScore.textContent = String(st.score);
+  stCombo.textContent = String(st.combo);
+}
+function startStroop(){
+  if (st.phase === 'countdown' || st.phase === 'running') return;
+  primeAudio();
+  stClear();
+  st.score = 0; st.combo = 0; st.maxCombo = 0; st.correct = 0; st.wrong = 0; st.timeout = 0; st.rtSum = 0; st.rtCount = 0;
+  st.locked = true; st.word = -1; st.ink = -1;
+  stResult.hidden = true;
+  stActions.hidden = false; stStart.hidden = true; stAbort.hidden = false;
+  stColorLive(false);
+  stPop.className = 'pop'; stPop.textContent = '';
+  stNote.hidden = true;
+  stTime.classList.remove('low');
+  stTime.textContent = '30.0'; stProg.style.width = '0%';
+  updateStroopHud();
+  st.phase = 'countdown';
+  var steps = ['준비', '3', '2', '1'];
+  var k = 0;
+  wordMuted(steps[0]);
+  st.countTimers.push(setTimeout(function step(){
+    k++;
+    if (st.phase !== 'countdown') return;
+    if (k < steps.length) {
+      wordMuted(steps[k]);
+      st.countTimers.push(setTimeout(step, k === 1 ? 800 : 550));
+    } else {
+      st.phase = 'running';
+      st.endAt = performance.now() + ST_MS;
+      stColorLive(true);
+      nextStroopTrial();
+      st.raf = requestAnimationFrame(stTick);
+    }
+  }, 800));
+}
+function stTick(){
+  if (st.phase !== 'running') return;
+  var now = performance.now();
+  var left = Math.max(0, st.endAt - now);
+  stTime.textContent = (left / 1000).toFixed(1);
+  stTime.classList.toggle('low', left <= 10000);
+  stProg.style.width = clamp((1 - left / ST_MS) * 100, 0, 100).toFixed(1) + '%';
+  if (left <= 0) { finishStroop(); return; }
+  st.raf = requestAnimationFrame(stTick);
+}
+function nextStroopTrial(){
+  if (st.phase !== 'running') return;
+  var wi = randInt(4);
+  var ci = randInt(4);
+  if (Math.random() < 0.78) { while (ci === wi) ci = randInt(4); }
+  st.word = wi; st.ink = ci;
+  st.trialAt = performance.now();
+  st.locked = false;
+  stWord.className = 'word';
+  stWord.textContent = COLORS[wi].name;
+  stWord.style.color = COLORS[ci].hex;
+  stWord.setAttribute('aria-label', '글자 ' + COLORS[wi].name + ', 글씨 색 ' + COLORS[ci].name);
+  clearTimeout(st.trialTimer);
+  st.trialTimer = setTimeout(stroopMiss, ST_LIMIT);
+}
+function stroopAnswer(ci){
+  if (st.phase !== 'running' || st.locked) return;
+  if (ci < 0 || ci > 3) return;
+  st.locked = true;
+  clearTimeout(st.trialTimer);
+  var rt = performance.now() - st.trialAt;
+  if (ci === st.ink) {
+    st.correct++; st.combo++;
+    if (st.combo > st.maxCombo) st.maxCombo = st.combo;
+    st.rtSum += rt; st.rtCount++;
+    var pts = 10 + Math.min(st.combo - 1, 10) * 2;
+    st.score += pts;
+    showPop('+' + pts + (st.combo >= 3 ? ' · ' + st.combo + '콤보' : ''), false);
+    stWord.className = 'word ok';
+    st.nextTimer = setTimeout(nextStroopTrial, 150);
+  } else {
+    st.wrong++; st.combo = 0;
+    showPop('✕', true);
+    stWord.className = 'word bad';
+    st.nextTimer = setTimeout(nextStroopTrial, 360);
+  }
+  updateStroopHud();
+}
+function stroopMiss(){
+  if (st.phase !== 'running' || st.locked) return;
+  st.locked = true;
+  st.timeout++; st.combo = 0;
+  showPop('시간 초과', true);
+  stWord.className = 'word bad';
+  updateStroopHud();
+  st.nextTimer = setTimeout(nextStroopTrial, 260);
+}
+function finishStroop(){
+  if (st.phase !== 'running') return;
+  st.phase = 'done';
+  st.locked = true;
+  stClear();
+  stColorLive(false);
+  stActions.hidden = true;
+  var total = st.correct + st.wrong + st.timeout;
+  var acc = total ? st.correct / total : 0;
+  var avgRT = st.rtCount ? Math.round(st.rtSum / st.rtCount) : 0;
+  var score = st.score;
+  var newScore = false, newRt = false;
+  if (score > bestStroop) { bestStroop = score; lsSet(K.bestStroop, bestStroop); newScore = true; }
+  if (avgRT > 0 && acc >= 0.7 && st.rtCount >= 5 && (bestRt === 0 || avgRT < bestRt)) { bestRt = avgRT; lsSet(K.bestRt, bestRt); newRt = true; }
+  wordMuted('끝');
+  stPop.className = 'pop';
+  stTime.textContent = '0.0';
+  stTime.classList.remove('low');
+  stProg.style.width = '100%';
+  $('#stFinalScore').textContent = String(score);
+  $('#stFinalCorrect').textContent = String(st.correct);
+  $('#stFinalAcc').textContent = Math.round(acc * 100) + '%';
+  $('#stFinalRt').textContent = avgRT ? (avgRT + 'ms') : '—';
+  $('#stFinalCombo').textContent = String(st.maxCombo);
+  $('#stDetail').textContent = '오답 ' + st.wrong + ' · 시간 초과 ' + st.timeout + '  (반응속도 기록은 정확도 70% 이상일 때 인정)';
+  var badge = $('#stBadge');
+  var vEl = $('#stVerdict');
+  var gotAny = newScore || newRt;
+  badge.hidden = !gotAny;
+  badge.textContent = '새 기록';
+  if (gotAny) {
+    var words = [];
+    if (newScore) words.push('새 최고 점수');
+    if (newRt) words.push('새 최고 반응속도');
+    vEl.textContent = words.join(' · ') + ' 달성!';
+    vEl.className = 'verdict up';
+  } else if (acc < 0.7) {
+    vEl.textContent = '정확도를 70% 이상으로 올리면 반응속도 기록이 인정됩니다.';
+    vEl.className = 'verdict warn';
+  } else {
+    vEl.textContent = '기록을 넘으려면 조금 더 빠르게! 한 번 더 도전해 보세요.';
+    vEl.className = 'verdict keep';
+  }
+  stResult.hidden = false;
+  saveSession({
+    type: 'stroop', ts: Date.now(), date: dateKey(), score: score,
+    correct: st.correct, wrong: st.wrong, timeout: st.timeout,
+    acc: Math.round(acc * 1000) / 1000, avgRT: avgRT, maxCombo: st.maxCombo
+  });
+  if (!reduceMotion) { try { stResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch(e){} }
+}
+function stAbortSession(){
+  if (st.phase !== 'countdown' && st.phase !== 'running' && st.phase !== 'done') return;
+  stClear();
+  st.phase = 'idle';
+  st.locked = true;
+  stColorLive(false);
+  stActions.hidden = false; stStart.hidden = false; stAbort.hidden = true;
+  stResult.hidden = true;
+  stNote.hidden = false;
+  stTime.textContent = '30.0'; stTime.classList.remove('low'); stProg.style.width = '0%';
+  stScore.textContent = '0'; stCombo.textContent = '0';
+  stPop.className = 'pop';
+  stWord.className = 'word';
+  stWord.textContent = '파랑';
+  stWord.style.color = '#FF6B6E';
+  stWord.removeAttribute('aria-label');
+}
+function stBackToIdle(){ stAbortSession(); }
+
+/* ================= tabs ================= */
+function selectTab(name, skipSave){
+  var isN = name === 'nback';
+  $('#tabNback').classList.toggle('is-on', isN);
+  $('#tabStroop').classList.toggle('is-on', !isN);
+  $('#tabNback').setAttribute('aria-selected', isN ? 'true' : 'false');
+  $('#tabStroop').setAttribute('aria-selected', isN ? 'false' : 'true');
+  $('#panelNback').hidden = !isN;
+  $('#panelStroop').hidden = isN;
+  if (!skipSave) { try { sessionStorage.setItem('brainlab_tab', name); } catch(e){} }
+}
+function tabClick(name){
+  var nbBusy = nb.phase === 'countdown' || nb.phase === 'running';
+  var stBusy = st.phase === 'countdown' || st.phase === 'running';
+  if (name === 'nback' && stBusy) { toast('스트룹 훈련 중에는 탭을 바꿀 수 없어요'); return; }
+  if (name === 'stroop' && nbBusy) { toast('N-Back 훈련 중에는 탭을 바꿀 수 없어요'); return; }
+  selectTab(name);
+}
+
+/* ================= PWA: install prompt + service worker ================= */
+var deferredInstall = null;
+var installBtn = $('#installBtn');
+function isStandalone(){
+  try {
+    if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+    if (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) return true;
+  } catch(e){}
+  return window.navigator.standalone === true;
+}
+function hideInstallBtn(){ if (installBtn) installBtn.hidden = true; }
+function bindPWA(){
+  if (installBtn) {
+    installBtn.addEventListener('click', function(){
+      var p = deferredInstall;
+      deferredInstall = null;
+      hideInstallBtn();
+      if (!p) return;
+      try {
+        p.prompt();
+        if (p.userChoice && p.userChoice.then) p.userChoice.then(function(){}, function(){});
+      } catch(e){}
+    });
+  }
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    deferredInstall = e;
+    if (installBtn && !isStandalone()) installBtn.hidden = false;
+  });
+  window.addEventListener('appinstalled', function(){
+    deferredInstall = null;
+    hideInstallBtn();
+  });
+  if (isStandalone()) hideInstallBtn();
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('./sw.js').catch(function(){});
+    });
+  }
+}
+
+/* ================= init ================= */
+function init(){
+  $$('.n-pill').forEach(function(b){
+    var n = toInt(b.getAttribute('data-n'), 2);
+    var on = n === settingN;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.addEventListener('click', function(){
+      if (nb.phase === 'countdown' || nb.phase === 'running') return;
+      settingN = n;
+      lsSet(K.settingN, settingN);
+      $$('.n-pill').forEach(function(x){
+        var ox = toInt(x.getAttribute('data-n'), 2) === settingN;
+        x.classList.toggle('is-on', ox);
+        x.setAttribute('aria-pressed', ox ? 'true' : 'false');
+      });
+    });
+  });
+  var ht = $('#hintToggle');
+  ht.checked = hintOn;
+  ht.addEventListener('change', function(){
+    hintOn = ht.checked;
+    lsSet(K.hintOn, hintOn ? '1' : '0');
+    if (nb.phase === 'running' && nb.curTone >= 0) setToneHint(nb.curTone); else setToneHint(null);
+  });
+  $('#playBtn').addEventListener('click', function(){ if (audioPlaying) stopAudio(); else startAudio(); });
+  $$('.band').forEach(function(b){
+    b.addEventListener('click', function(){ onBandClick(b.getAttribute('data-band')); });
+  });
+  var vr = $('#volRange');
+  vr.value = String(volume);
+  vr.style.setProperty('--pct', volume + '%');
+  vr.addEventListener('input', function(){
+    volume = clamp(toInt(vr.value, 60), 0, 100);
+    updateVolUI(); applyVolume();
+  });
+  vr.addEventListener('change', function(){ lsSet(K.volume, volume); });
+  $('#tabNback').addEventListener('click', function(){ tabClick('nback'); });
+  $('#tabStroop').addEventListener('click', function(){ tabClick('stroop'); });
+  nbStart.addEventListener('click', nbStartSession);
+  nbAbort.addEventListener('click', nbAbortSession);
+  $('#nbAgain').addEventListener('click', nbStartSession);
+  $('#nbChange').addEventListener('click', nbBackToIdle);
+  btnPos.addEventListener('click', function(){ nbPress('pos'); });
+  btnAud.addEventListener('click', function(){ nbPress('aud'); });
+  stStart.addEventListener('click', startStroop);
+  stAbort.addEventListener('click', stAbortSession);
+  $('#stAgain').addEventListener('click', startStroop);
+  $('#stClose').addEventListener('click', stBackToIdle);
+  colorGrid.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('.cbtn') : null;
+    if (b) stroopAnswer(toInt(b.getAttribute('data-color'), -1));
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.repeat) return;
+    if (st.phase === 'running' && e.key >= '1' && e.key <= '4') stroopAnswer(toInt(e.key, 1) - 1);
+  });
+
+  /* read-only first paint: nothing is written to storage here */
+  renderAudioUI();
+  updateVolUI();
+  renderDashboard();
+  renderHistory();
+  stColorLive(false);
+  nbBackToIdle();
+  sizeScope();
+  if (window.ResizeObserver) { try { new ResizeObserver(sizeScope).observe(scope); } catch(e){} }
+  window.addEventListener('resize', sizeScope);
+  requestAnimationFrame(drawScope);
+
+  var initialTab = 'nback';
+  try { if (sessionStorage.getItem('brainlab_tab') === 'stroop') initialTab = 'stroop'; } catch(e){}
+  selectTab(initialTab, true);
+  bindPWA();
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+})();
+</script>
+</body>
+</html>
